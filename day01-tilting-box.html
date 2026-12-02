@@ -30,7 +30,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-b);line-height
   padding-right:max(16px,env(safe-area-inset-right,0px));}
 h1{font-family:var(--font-d);font-weight:700;font-size:clamp(1.35rem,3.4vw,1.75rem);line-height:1.1;margin:.1em 0 .25em;text-wrap:balance}
 .eyebrow{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600}
-header{margin-bottom:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{margin-bottom:8px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .titles{min-width:0}
 
 .app{display:flex;flex-direction:column;gap:10px}
@@ -39,11 +39,11 @@ header{margin-bottom:10px;display:flex;align-items:flex-end;justify-content:spac
 
 /* the boxes */
 .frame{background:var(--frame);padding:6px;border-radius:7px;margin-inline:auto;max-width:100%}
-.frame.main{width:min(320px,22.5vh)}
-.frame.mini{width:min(240px,20.5vh,39vw)}
+.frame.main{width:min(368px,26vh)}
+.frame.mini{width:min(276px,23.5vh,40vw)}
 .box{background:var(--wall);padding:6px;border-radius:3px}
 .frame.mini .box{padding:4px}
-.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;background:var(--wall)}
+.grid{display:grid;grid-template-columns:repeat(var(--n,9),1fr);gap:3px;background:var(--wall)}
 .frame.mini .grid{gap:2px}
 .cell{aspect-ratio:1;background:var(--cellface);border:0;padding:0;margin:0;display:block;position:relative}
 .cell.orig{background:var(--cellorig)}
@@ -80,17 +80,31 @@ button.btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 figure{margin:0;display:flex;flex-direction:column;gap:3px}
 figcaption{font-family:var(--font-d);font-weight:700;font-size:.86rem;text-align:center;line-height:1.15}
 figcaption small{display:block;font-weight:500;color:var(--muted);font-size:.71rem;letter-spacing:.03em}
-.parts{font-size:.8rem;display:grid;gap:4px;margin:0;min-width:0;
+.parts{font-size:.8rem;display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;margin:0;min-width:0;
   border-top:1px solid var(--line);padding-top:9px}
-.parts div{display:grid;grid-template-columns:9.6em 1fr;gap:8px;align-items:baseline}
-.parts dt{color:var(--muted)}
-.parts dd{margin:0;font-variant-numeric:tabular-nums;font-family:var(--font-d);letter-spacing:.02em;overflow-x:auto}
-.parts div.match dd{color:var(--good)}
+@media (max-width:540px){.parts{grid-template-columns:1fr}}
+.partcol{margin:0;display:grid;gap:4px;min-width:0}
+.partcol div{display:grid;grid-template-columns:9.9em 1fr;gap:8px;align-items:baseline}
+.partcol dt{color:var(--muted)}
+.partcol dt em{font-style:normal;font-family:var(--font-d);font-weight:700;font-size:.93rem;
+  color:var(--ink);margin-right:5px}
+.partcol dd{margin:0;font-variant-numeric:tabular-nums;font-family:var(--font-d);letter-spacing:.02em;overflow-x:auto}
+.partcol div.match dd,.partcol div.match dt em{color:var(--good)}
 
 details{border-top:1px solid var(--line);padding:13px 0 2px;margin-top:20px}
 summary{font-family:var(--font-d);font-weight:500;cursor:pointer;font-size:.95rem}
 summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 details p{max-width:68ch;margin:.8em 0;font-size:.9rem}
+details h3{font-family:var(--font-d);font-size:.88rem;font-weight:700;margin:1.5em 0 .3em}
+.demo{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:12px 0 16px}
+.demo figure{gap:7px}
+.demo figcaption{font-family:var(--font-b);font-weight:500;font-size:.74rem;color:var(--muted);
+  text-align:center;letter-spacing:.02em;line-height:1.3}
+.demo p{margin:0}
+.frame.tiny{width:134px;margin-inline:0}
+.dia{display:grid;gap:2px;justify-content:start}
+.dia i{width:14px;height:14px;border-radius:2px;background:color-mix(in srgb,var(--green) 62%,transparent)}
+.dia i.off{background:transparent}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:.1em .35em;border-radius:3px}
 .foot{color:var(--muted);font-size:.78rem;margin-top:22px}
 </style>
@@ -141,27 +155,71 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;back
           <div class="frame mini"><div class="box"><div class="grid" id="gDL"></div></div></div>
         </figure>
       </div>
-      <dl class="parts">
-        <div><dt>row counts</dt><dd id="pRow">&mdash;</dd></div>
-        <div id="rowCol"><dt>column counts</dt><dd id="pCol">&mdash;</dd></div>
-        <div id="rowConj"><dt>row counts, flipped</dt><dd id="pConj">&mdash;</dd></div>
-      </dl>
+      <div class="parts">
+        <dl class="partcol">
+          <div id="pairA"><dt><em>&lambda;</em>row counts</dt><dd id="pRow">&mdash;</dd></div>
+          <div><dt><em>&lambda;&prime;</em>rows, flipped</dt><dd id="pConj">&mdash;</dd></div>
+        </dl>
+        <dl class="partcol">
+          <div id="pairB"><dt><em>&mu;&prime;</em>columns, flipped</dt><dd id="pColConj">&mdash;</dd></div>
+          <div><dt><em>&mu;</em>column counts</dt><dd id="pCol">&mdash;</dd></div>
+        </dl>
+      </div>
     </div>
   </div>
 </div>
 
 <details>
-  <summary>Why LD and DL always come out as staircases</summary>
-  <p>Tilting left only ever looks at <em>how many</em> marbles each row holds: row <code>i</code> ends up filling its leftmost
-  <code>r(i)</code> squares. So L depends on nothing but the row counts, and D on nothing but the column counts.</p>
-  <p>Now tilt L downwards. Column <code>j</code> of L holds one marble for every row with <code>r(i) &ge; j</code>, so after the second tilt
-  column <code>j</code> is filled from the bottom up to height <code>#{i : r(i) &ge; j}</code>. Those heights decrease from left to right:
-  <b>LD is a staircase</b> (a Young diagram) pushed into the bottom-left corner, and its row lengths from the bottom up are exactly the
-  row counts of C in decreasing order. The same argument applies to DL, whose row lengths are the <em>conjugate</em> &mdash; the transpose
-  of the staircase &mdash; of the column counts of C.</p>
-  <p>So <b>LD = DL exactly when the row-count partition is the conjugate of the column-count partition</b>, which is the comparison
-  shown beside the boards. Both tilts leave such a staircase alone, so LDL = LD and DLD = DL: the two tilts generate a five-element
-  monoid <code>{id, L, D, LD, DL}</code> and nothing more.</p>
+  <summary>Row counts, column counts, and what conjugate means</summary>
+
+  <h3>Two lists of numbers</h3>
+  <p>Count the marbles in each row of C, drop the empty rows, and sort what is left largest first. That list is the
+  <b>row-count partition</b>, usually written &lambda;. The same count down the columns gives the <b>column-count partition</b> &mu;.
+  A <em>partition</em> here means nothing more exotic than a list of positive whole numbers in decreasing order; both lists add up to the
+  number of marbles in the box, since each marble gets counted once by its row and once by its column.</p>
+
+  <div class="demo">
+    <figure>
+      <figcaption>an example<br>on a 5&times;5 box</figcaption>
+      <div class="frame tiny"><div class="box"><div class="grid" id="exBoard"></div></div></div>
+    </figure>
+    <p>rows, top to bottom: 2, 0, 3, 1, 2<br>
+    &rarr; &lambda; = <b>3 &middot; 2 &middot; 2 &middot; 1</b><br><br>
+    columns, left to right: 2, 2, 2, 1, 1<br>
+    &rarr; &mu; = <b>2 &middot; 2 &middot; 2 &middot; 1 &middot; 1</b></p>
+  </div>
+
+  <h3>Conjugate means reading the same blocks the other way</h3>
+  <p>Draw a partition as rows of squares, left-justified, longest row on top. That picture is its <em>Young diagram</em> &mdash; the
+  staircase. Now read the same picture down the columns instead of across the rows. Those column heights are again a decreasing list,
+  and that list is the <b>conjugate</b>, written &lambda;&prime;. Equivalently: reflect the diagram in its main diagonal. Conjugating
+  twice returns the partition you started with.</p>
+
+  <div class="demo">
+    <figure><figcaption>&lambda; = 3 &middot; 2 &middot; 2 &middot; 1</figcaption><div class="dia" id="diaA"></div></figure>
+    <figure><figcaption>&lambda;&prime; = 4 &middot; 3 &middot; 1</figcaption><div class="dia" id="diaB"></div></figure>
+  </div>
+
+  <p>Entry <code>j</code> of &lambda;&prime; is simply the number of rows holding at least <code>j</code> marbles. In the example four
+  rows hold at least one marble, three hold at least two, one holds at least three &mdash; so &lambda;&prime; = 4 &middot; 3 &middot; 1.
+  The blocks never move; only the direction you read them in changes.</p>
+
+  <h3>What the two tilts actually compute</h3>
+  <p>Tilting left only ever looks at <em>how many</em> marbles each row holds: a row with <code>k</code> marbles ends up filling its
+  leftmost <code>k</code> squares, wherever they started. So L throws away everything except the row counts, and D everything except
+  the column counts.</p>
+  <p>Now tilt that leftward result downwards. Column <code>j</code> of L holds one marble for every row with at least <code>j</code>
+  marbles &mdash; that is entry <code>j</code> of &lambda;&prime; &mdash; and the second tilt drops each column to the floor. Reading the
+  result back by rows undoes the flip, so <b>LD is the Young diagram of &lambda;</b>, pushed into the bottom-left corner. Run the same
+  argument the other way round and <b>DL is the Young diagram of &mu;&prime;</b>: tilting down first, then left, transposes the shape on
+  the way through.</p>
+  <p>So <b>LD = DL exactly when &lambda; = &mu;&prime;</b>, or equivalently when &mu; = &lambda;&prime;. The readout under the boards is
+  arranged around that: each board is listed under the partition it <em>is</em> &mdash; &lambda; under LD, &mu;&prime; under DL &mdash; with
+  each one's conjugate on the line below, and the two top lines turn green when they agree. The 5&times;5 example above gives
+  &lambda; = 3&middot;2&middot;2&middot;1 against &mu;&prime; = 5&middot;3, so it has LD &ne; DL. Rows 3&middot;1 with columns
+  2&middot;1&middot;1 would agree.</p>
+  <p>One last consequence: a staircase in the corner is left alone by both tilts, so LDL = LD and DLD = DL. The two tilts generate a
+  five-element monoid <code>{id, L, D, LD, DL}</code> and nothing more &mdash; no inverses, no further words.</p>
 </details>
 
 <p class="foot">Starting position from Figure 1: one marble per row and per column, so L is a full left column and D a full bottom row.</p>
@@ -257,8 +315,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;back
       elRow = document.getElementById("pRow"),
       elCol = document.getElementById("pCol"),
       elConj = document.getElementById("pConj"),
-      elRowCol = document.getElementById("rowCol"),
-      elRowConj = document.getElementById("rowConj");
+      elColConj = document.getElementById("pColConj"),
+      elPairA = document.getElementById("pairA"),
+      elPairB = document.getElementById("pairB");
 
   function render(){
     var LD = tiltDown(tiltLeft(grid)), DL = tiltLeft(tiltDown(grid));
@@ -286,12 +345,13 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;back
       ? "LD = DL" + (removed === 0 && added > 0 ? " — with " + added + " marble" + (added === 1 ? "" : "s") + " added" : "")
       : "LD ≠ DL — they differ in " + diff.size + " square" + (diff.size === 1 ? "" : "s");
 
-    var lam = partition(rowCounts(grid)), mu = partition(colCounts(grid)), lamC = conjugate(lam);
+    var lam = partition(rowCounts(grid)), mu = partition(colCounts(grid));
     elRow.textContent = fmt(lam);
+    elConj.textContent = fmt(conjugate(lam));
     elCol.textContent = fmt(mu);
-    elConj.textContent = fmt(lamC);
-    elRowCol.classList.toggle("match", equal);
-    elRowConj.classList.toggle("match", equal);
+    elColConj.textContent = fmt(conjugate(mu));
+    elPairA.classList.toggle("match", equal);   // lambda is the shape of LD
+    elPairB.classList.toggle("match", equal);   // mu-prime is the shape of DL
   }
 
   // --- editing -------------------------------------------------------------
@@ -333,5 +393,30 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;back
   });
 
   render();
+
+  // --- static pictures in the explainer ------------------------------------
+  var exHost = document.getElementById("exBoard");
+  if (exHost){
+    var exN = 5, exOn = [1,3,10,12,14,17,20,21];   // rows 2,0,3,1,2 / columns 2,2,2,1,1
+    exHost.style.setProperty("--n", exN);
+    for (var k = 0; k < exN*exN; k++){
+      var d = document.createElement("div");
+      d.className = "cell" + (exOn.indexOf(k) >= 0 ? " on" : "");
+      d.innerHTML = '<svg class="marble" viewBox="0 0 100 100" aria-hidden="true"><use href="#marble"/></svg>';
+      exHost.appendChild(d);
+    }
+  }
+  function drawDiagram(id, parts){
+    var el = document.getElementById(id);
+    if (!el) return;
+    var w = Math.max.apply(null, parts), html = "";
+    el.style.gridTemplateColumns = "repeat(" + w + ",14px)";
+    for (var r = 0; r < parts.length; r++){
+      for (var c = 0; c < w; c++) html += "<i" + (c < parts[r] ? "" : ' class="off"') + "></i>";
+    }
+    el.innerHTML = html;
+  }
+  drawDiagram("diaA", [3,2,2,1]);
+  drawDiagram("diaB", [4,3,1]);
 })();
 </script>
